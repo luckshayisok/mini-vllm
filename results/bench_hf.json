@@ -1,0 +1,65 @@
+{
+  "label": "hf",
+  "base_url": "http://127.0.0.1:8100",
+  "model": "Qwen2.5-0.5B-Instruct",
+  "input_len": 128,
+  "output_len": 64,
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 4,
+      "wall_s": 16.781116800004384,
+      "output_tokens": 256,
+      "output_tok_s": 15.255242130245653,
+      "req_s": 0.23836315828508833,
+      "ttft_ms_mean": 87.7886500020395,
+      "ttft_ms_median": 73.90299999678973,
+      "ttft_ms_p99": 132.5109000026714,
+      "tpot_ms_mean": 65.19692142862209,
+      "tpot_ms_median": 65.00424444444462,
+      "tpot_ms_p99": 66.64683968281476
+    },
+    {
+      "concurrency": 8,
+      "requests": 8,
+      "wall_s": 33.33975929999724,
+      "output_tokens": 512,
+      "output_tok_s": 15.357039485286338,
+      "req_s": 0.23995374195759903,
+      "ttft_ms_mean": 14585.783862505195,
+      "ttft_ms_median": 14564.670400010073,
+      "ttft_ms_p99": 29212.342300015735,
+      "tpot_ms_mean": 64.73883313487427,
+      "tpot_ms_median": 64.7363341270229,
+      "tpot_ms_p99": 65.5145920634765
+    },
+    {
+      "concurrency": 32,
+      "requests": 32,
+      "wall_s": 137.00158099998953,
+      "output_tokens": 2048,
+      "output_tok_s": 14.948732598933706,
+      "req_s": 0.23357394685833915,
+      "ttft_ms_mean": 66944.52279375037,
+      "ttft_ms_median": 67985.6638499914,
+      "ttft_ms_p99": 133083.3363000129,
+      "tpot_ms_mean": 66.74586612103985,
+      "tpot_ms_median": 64.83592539688476,
+      "tpot_ms_p99": 121.21696349201976
+    },
+    {
+      "concurrency": 64,
+      "requests": 64,
+      "wall_s": 261.41728460000013,
+      "output_tokens": 4096,
+      "output_tok_s": 15.668436026590102,
+      "req_s": 0.24481931291547035,
+      "ttft_ms_mean": 129762.07754843608,
+      "ttft_ms_median": 130208.84925000428,
+      "ttft_ms_p99": 257523.66189999157,
+      "tpot_ms_mean": 63.584919022848645,
+      "tpot_ms_median": 63.55503095255699,
+      "tpot_ms_p99": 67.400555555535
+    }
+  ]
+}

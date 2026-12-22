@@ -1,0 +1,14 @@
+# PyTorch with CUDA: install from https://pytorch.org first, e.g.
+#   pip install torch --index-url https://download.pytorch.org/whl/cu124
+torch>=2.4
+safetensors
+transformers>=4.45      # tokenizer + the HF reference/baseline only; the model itself is ours
+huggingface_hub
+fastapi
+uvicorn[standard]
+httpx
+openai
+matplotlib
+pytest
+triton; sys_platform == "linux"           # Phase 8 kernel (Linux)
+triton-windows; sys_platform == "win32"   # Phase 8 kernel (Windows)

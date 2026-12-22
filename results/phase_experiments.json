@@ -1,0 +1,53 @@
+{
+  "phase3": [
+    {
+      "batch": 1,
+      "tok_s": 17.272948741865964,
+      "seconds": 7.410431299998891
+    },
+    {
+      "batch": 4,
+      "tok_s": 74.3922635185869,
+      "seconds": 6.88243609998608
+    },
+    {
+      "batch": 16,
+      "tok_s": 296.1669075210672,
+      "seconds": 6.915019700012635
+    },
+    {
+      "batch": 64,
+      "tok_s": 1078.8405108929323,
+      "seconds": 7.593337400001474
+    }
+  ],
+  "gpu": "NVIDIA GeForce RTX 2050",
+  "phase4": {
+    "kv_bytes_per_token": 12288,
+    "tokens_used": 109699,
+    "waste_contiguous": 0.73218017578125,
+    "waste_static": 0.44542687858933916,
+    "waste_paged": 0.014490800632456557,
+    "avg_paged_waste_tokens_per_req": 8.065,
+    "requests_fit_in_1GiB": {
+      "contiguous (reserve max_model_len)": 42,
+      "static batch (reserve batch max)": 88,
+      "paged (16-token blocks)": 157
+    },
+    "avg_request_tokens": 548.495,
+    "engine_live_waste_mean": 0.020256778404973166
+  },
+  "phase5": {
+    "requests": 96,
+    "max_concurrency": 32,
+    "output_tokens": 16512,
+    "static_tok_s": 161.45979524471994,
+    "continuous_tok_s": 278.1068132005665,
+    "static_mean_latency": 67.70603603332226,
+    "continuous_mean_latency": 20.669884540635696,
+    "static_short_req_latency": 66.81146223075801,
+    "continuous_short_req_latency": 8.643289035908543,
+    "continuous_fast_tok_s": 691.7703038039479,
+    "continuous_fast_short_req_latency": 4.2355171384704775
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "dtype": "float16",
+  "gpu": "NVIDIA GeForce RTX 2050",
+  "phase1_naive_tok_s": 9.842444720866334,
+  "phase1": [
+    6,
+    1.0
+  ],
+  "phase2_kv_tok_s": 9.384502106230675,
+  "phase2": [
+    6,
+    1.0
+  ],
+  "phase3": [
+    6,
+    1.0
+  ],
+  "paged_torch": [
+    6,
+    1.0
+  ],
+  "paged_triton": [
+    6,
+    1.0
+  ],
+  "preemptions": 2,
+  "paged_preempt": [
+    6,
+    1.0
+  ]
+}
