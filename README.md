@@ -6,6 +6,8 @@ and 79× more than plain Hugging Face `transformers`, on a 4 GB laptop GPU.**
 Qwen2.5-0.5B-Instruct, fp16, 64 concurrent requests (128 input / 64 output tokens), NVIDIA RTX 2050 Laptop 4 GB.
 Greedy output matches `transformers` token for token on every code path.
 
+**[Interactive guide: watch the scheduler and memory blocks work](https://luckshayisok.github.io/mini-vllm/)**
+
 ![throughput](results/throughput.png)
 
 | server (same GPU, concurrency 32) | output tok/s | TTFT median | TTFT p99 | TPOT median |

@@ -21,8 +21,8 @@ many requests in each step. That is the whole game.
 ## What stops you from batching: memory
 
 Each token a user has seen needs its attention keys and values cached: 12 KB per token for this model. The
-classic approach reserves the maximum possible length for every request up front. On a realistic mix of
-request lengths I measured 73% of that memory wasted. Only 42 requests fit in 1 GiB.
+classic approach reserves the maximum possible length for every request up front. For 200 requests
+of random length, that wastes 73% of the memory. Only 42 requests fit in 1 GiB.
 
 PagedAttention fixes this the way an operating system does: split the cache into 16-token blocks, keep a
 free list, and give each request a block table that maps its logical positions to physical blocks. Waste

@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How mini-vLLM works</title>
 <meta name="claude:search" content="An interactive learning guide to a small LLM inference server built from scratch in Python and PyTorch. A live simulation shows requests being scheduled and memory blocks filling up, with a switch between static and continuous batching. Sections explain the model, KV cache, batching, paged memory, the scheduler, GPU speed tricks, the OpenAI-style API, results and every source file. Like a vLLM explainer or a systems course handout.">
+<meta name="description" content="An interactive guide to a small LLM inference server built from scratch: KV cache, paged memory, continuous batching and GPU speed tricks.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How mini-vLLM works">
+<meta property="og:description" content="Watch an LLM server schedule requests and hand out GPU memory, then learn how each part works.">
+<meta property="og:url" content="https://luckshayisok.github.io/mini-vllm/">
+<meta property="og:image" content="https://luckshayisok.github.io/mini-vllm/throughput.png">
+<meta property="og:image:width" content="1152">
+<meta property="og:image:height" content="672">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -110,14 +119,14 @@ footer{background:var(--ink);color:var(--bg);font-size:14px}
 <header class="band hero">
  <div class="in">
   <div>
-   <h1>We built a mini ChatGPT engine: one AI model serving many people at once</h1>
-   <p class="lede">mini-vLLM is a server that loads a small language model (Qwen2.5, 0.5 billion parameters) onto your GPU and answers chat requests from many apps at the same time. We wrote every part ourselves in about 1,700 lines of Python.</p>
+   <h1>A mini ChatGPT engine: one AI model serving many people at once</h1>
+   <p class="lede">mini-vLLM is a server that loads a small language model (Qwen2.5, 0.5 billion parameters) onto a GPU and answers chat requests from many apps at the same time. The engine is about 1,700 lines of Python, written from scratch on top of PyTorch. <a href="https://github.com/luckshayisok/mini-vllm">See the code on GitHub</a>.</p>
    <div class="big">
     <div class="hot"><b>1,234</b>words (tokens) per second, 64 users at once</div>
     <div><b>62×</b>faster than the simple one-at-a-time loop</div>
     <div><b>0.6 s</b>until the first word, 32 users at once</div>
    </div>
-   <p>The panel shows the heart of the server: each step, the scheduler decides who gets a turn on the GPU, and the memory grid shows where each conversation's memory lives. Switch to <b>Static batching</b> to see the old way.</p>
+   <p>The panel shows the heart of the server: each step, the scheduler decides who gets a turn on the GPU, and the memory grid shows where each conversation's memory lives. Switch to <b>Static</b> to see the old way. It's a simplified simulation running in your browser, not the real model.</p>
   </div>
 
   <div class="sim" aria-label="Engine simulation">
@@ -166,7 +175,8 @@ footer{background:var(--ink);color:var(--bg);font-size:14px}
  <a href="#results">Results</a>
  <a href="#files">Every file</a>
  <a href="#words">Glossary</a>
- <a href="#run">Run it</a>
+ <a href="#try">Run it</a>
+ <a href="https://github.com/luckshayisok/mini-vllm">GitHub</a>
 </nav>
 
 <section class="band" id="what">
@@ -327,9 +337,9 @@ footer{background:var(--ink);color:var(--bg);font-size:14px}
     <figcaption>Each user's blocks can be anywhere in the pool. Orange blocks belong to another user; the rest are free.</figcaption>
    </figure>
   </div>
-  <h3>Memory wasted, measured on 200 real-length requests</h3>
+  <h3>Memory wasted by 200 requests of random length, calculated</h3>
   <div class="bars" id="b4"></div>
-  <p>The same 1 GB of GPU memory holds <b>42</b> requests with fixed strips, <b>88</b> with static batching, and <b>157</b> with paging. On the live server, waste measured about 2%.</p>
+  <p>The same 1 GB of GPU memory holds <b>42</b> requests with fixed strips, <b>88</b> with static batching, and <b>157</b> with paging. With 64 requests running in the real engine, waste measured about 2%.</p>
  </div>
 </section>
 
@@ -349,7 +359,7 @@ footer{background:var(--ink);color:var(--bg);font-size:14px}
     </ol>
    </div>
    <div>
-    <h3 style="margin-top:0">Same model, same attention code, words per second</h3>
+    <h3 style="margin-top:0">Words per second, 96 requests of mixed length</h3>
     <div class="bars" id="b5"></div>
     <h3>Time for short requests to finish, behind long ones</h3>
     <div class="bars" id="b5b"></div>
@@ -367,7 +377,7 @@ footer{background:var(--ink);color:var(--bg);font-size:14px}
    <h3>A custom GPU kernel, written in Triton</h3>
    <p>During decode, each user's cache is scattered across blocks. The plain PyTorch version first copies every user's blocks into one big padded tensor, then runs attention on it. Our Triton kernel reads the blocks in place: one small GPU program per (user, head) walks the block table and adds up attention as it goes (an "online softmax"). There's no copy and no padding.</p>
    <h3>CUDA graphs</h3>
-   <p>A decode step is hundreds of small GPU jobs (kernels). Python launches each one, and on Windows each launch costs about 36 µs. The GPU finished each job faster than Python could send the next, so it sat idle. The fix: record a whole decode step once as a <b>CUDA graph</b>, then replay it with a single launch. We record one graph per batch size (1, 2, 4, 8, …, 256). Unused rows write into a spare scratch block that's never given to anyone.</p>
+   <p>A decode step is hundreds of small GPU jobs (kernels). Python launches each one, and on Windows each launch costs about 36 µs. The GPU finished each job faster than Python could send the next, so it sat idle. The fix: record a whole decode step once as a <b>CUDA graph</b>, then replay it with a single launch. We record one graph per batch size (1, 2, 4, 8, …, 128). Unused rows write into a spare scratch block that's never given to anyone.</p>
   </div>
   <div>
    <h3 style="margin-top:0">One user, words per second</h3>
@@ -432,8 +442,8 @@ for chunk in stream:
 <section class="band" id="results">
  <div class="in">
   <span class="tag">Phase 7 · bench/</span>
-  <h2>With 64 users at once, mini-vLLM is 62× the naive loop and 79× transformers</h2>
-  <p>Benchmark: each user sends a 128-token prompt and asks for 64 tokens back, over the real web API. Measured on your RTX 2050 laptop GPU (4 GB).</p>
+  <h2>With 64 users at once, mini-vLLM is 62× the naive loop and 79× transformers running one request at a time</h2>
+  <p>Benchmark: each user sends a 128-token prompt and asks for 64 tokens back, over the real web API. Measured on an RTX 2050 laptop GPU (4 GB). Both baselines handle one request at a time.</p>
   <div class="two">
    <div>
     <h3 style="margin-top:0">Words per second, 64 users at once</h3>
@@ -473,18 +483,26 @@ for chunk in stream:
  </div>
 </section>
 
-<section class="band" id="run">
+<section class="band" id="try">
  <div class="in two">
   <div>
    <h2>Run it yourself</h2>
-   <p>Run these from the project folder (the one with <code>minivllm</code>, <code>models</code> and <code>.venv</code> inside). Run from anywhere else, PowerShell can't find <code>.venv</code> and says "not recognized".</p>
-   <p>Start the server; the first start takes about a minute:</p>
+   <p>You need Python 3.12 and an NVIDIA GPU with about 4 GB of memory. These commands are for Windows PowerShell; on Linux, use <code>.venv/bin/python</code> instead.</p>
+   <p>Set it up once. This downloads PyTorch and the 1 GB model:</p>
+   <button class="cp" data-c="c6">Copy</button>
+   <pre id="c6"><code>git clone https://github.com/luckshayisok/mini-vllm.git
+cd mini-vllm
+py -3.12 -m venv .venv
+.\.venv\Scripts\python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -c "from huggingface_hub import snapshot_download as d; d('Qwen/Qwen2.5-0.5B-Instruct', local_dir='models/Qwen2.5-0.5B-Instruct')"</code></pre>
+   <p>Start the server from that folder:</p>
    <button class="cp" data-c="c2">Copy</button>
    <pre id="c2"><code>.\.venv\Scripts\python -m minivllm.server</code></pre>
    <p>In a second terminal, talk to it:</p>
    <button class="cp" data-c="c3">Copy</button>
    <pre id="c3"><code>.\.venv\Scripts\python scripts\smoke_openai.py</code></pre>
-   <p>Watch it live while 30 users hit it at once:</p>
+   <p>Watch its speed and memory live while it works:</p>
    <button class="cp" data-c="c4">Copy</button>
    <pre id="c4"><code>.\.venv\Scripts\python scripts\watch_stats.py</code></pre>
   </div>
@@ -506,7 +524,7 @@ for chunk in stream:
  </div>
 </section>
 
-<footer class="band"><div class="in">mini-vLLM learning guide. Measurements are from an RTX 2050 laptop GPU (4 GB); faster GPUs raise every number and change the gaps.</div></footer>
+<footer class="band"><div class="in"><a href="https://github.com/luckshayisok/mini-vllm">mini-vLLM on GitHub</a>. Measurements are from an RTX 2050 laptop GPU (4 GB); faster GPUs raise every number and change the gaps.</div></footer>
 
 <script>
 {
